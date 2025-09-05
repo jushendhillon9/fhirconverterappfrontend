@@ -20,6 +20,6 @@
     "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["**/*.ts", "**/*.tsx", "src/Login.jsx"],
+  "include": ["**/*.ts", "**/*.tsx", "src/Login.jsx", "src/components/ViewPatientData.jsx"],
   "exclude": ["dist", "node_modules"]
 }
