@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "./config";
 import React, { useState, useContext } from 'react';
 import { FileText, Upload, Database, ArrowRight } from 'lucide-react';
 import DragAndDrop from './components/DragAndDrop';
@@ -24,7 +25,7 @@ function App() {
     const accessToken = localStorage.getItem('accessToken');
     const requestBody = accessToken + ',' + projectId;
 
-    fetch('https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/listBucketsAndObjects', {
+    fetch(`${API_BASE_URL}/api/listBucketsAndObjects`, {
       method: 'POST',
       headers: {
         'Content-Type': 'text/plain',

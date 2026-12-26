@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import React from "react";
 import { FileText, Heart, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -24,7 +25,7 @@ function ViewPatientData({
     formData.append("region", region)
     formData.append("datasetName", datasetName)
     formData.append("fhirStoreName", fhirStoreName)
-    fetch("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/get-conditions", {
+    fetch(`${API_BASE_URL}/api/get-conditions`, {
         method: "POST",
         body: formData
     })
@@ -54,7 +55,7 @@ function ViewPatientData({
     formData.append("region", region)
     formData.append("datasetName", datasetName)
     formData.append("fhirStoreName", fhirStoreName)
-    fetch("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/get-conditions", {
+    fetch(`${API_BASE_URL}/api/get-conditions`, {
         method: "POST",
         body: formData
     })

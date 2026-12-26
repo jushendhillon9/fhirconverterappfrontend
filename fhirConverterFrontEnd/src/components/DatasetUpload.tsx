@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import React from "react";
 import { useConverted } from "../contexts/ConvertedContext";
 import { useFile } from "../contexts/FileContext";
@@ -45,7 +46,7 @@ function DatasetUpload() {
 
     try {
       const res = await fetch(
-        "https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/upload-fhir-bundle",
+        `${API_BASE_URL}/api/upload-fhir-bundle`,
         { method: "POST", body: formData }
       );
       setUploadResult(res.ok ? "success" : "error");

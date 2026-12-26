@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import React, {useState} from 'react'
 import { Plus, Heart, Pill, CheckCircle, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -51,7 +52,7 @@ function AddPatientData({projectId, region, datasetName, fhirStoreName, patientI
     formData.append("description", description);
     formData.append("patientId", patientId);
     
-    fetch ("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/create-condition", {
+    fetch (`${API_BASE_URL}/api/create-condition`, {
       method: "POST", 
       body: formData
     })
@@ -92,7 +93,7 @@ function AddPatientData({projectId, region, datasetName, fhirStoreName, patientI
     formData.append("medicationCode", medicationCode);
     formData.append("patientId", patientId)
     
-    fetch ("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/create-medication", {
+    fetch (`${API_BASE_URL}/api/create-medication`, {
       method: "POST", 
       body: formData
     })

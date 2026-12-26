@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import React from "react";
 import { Upload, FileText, Download, CheckCircle, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -29,7 +30,7 @@ function DragAndDrop() {
     const formData = new FormData();
     formData.append("fileToConvert", file);
 
-    fetch("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/convertingFile", {
+    fetch(`${API_BASE_URL}/api/convertingFile`, {
       method: "POST",
       body: formData,
     })
@@ -69,7 +70,7 @@ function DragAndDrop() {
     const formData = new FormData();
     formData.append("file", file);
 
-    fetch("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/uploadingFile", {
+    fetch(`${API_BASE_URL}/api/uploadingFile`, {
       method: "POST",
       body: formData,
     })
