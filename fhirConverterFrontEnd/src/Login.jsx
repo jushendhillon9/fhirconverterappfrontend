@@ -26,7 +26,7 @@ const GoogleSignInButton = () => {
         scope: SCOPES,
         callback: (resp) => {
           if (resp && resp.access_token) {
-            console.log('Google sign-in success. Access token:', resp.access_token);
+            console.log('Google sign-in success.');
             localStorage.setItem('accessToken', resp.access_token);
             navigate('/convertPage');
           } else {

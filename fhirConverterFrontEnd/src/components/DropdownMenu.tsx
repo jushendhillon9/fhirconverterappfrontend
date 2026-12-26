@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import React from "react";
 import { useConverted } from "../contexts/ConvertedContext";
 import { useFile } from "../contexts/FileContext";
@@ -90,7 +91,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     const requestBody = `${projectId},${selectedObjectName},${selectedBucketName},${accessToken}`;
 
     fetch(
-      "https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/objectToConvert",
+      `${API_BASE_URL}/api/objectToConvert`,
       {
         method: "POST",
         body: requestBody,

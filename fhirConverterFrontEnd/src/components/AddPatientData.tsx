@@ -1,3 +1,5 @@
+import WriteSignIn, { writeErrorMessage } from "./WriteSignIn";
+import { API_BASE_URL } from "../config";
 import React, {useState} from 'react'
 import { Plus, Heart, Pill, CheckCircle, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -31,6 +33,8 @@ function AddPatientData({projectId, region, datasetName, fhirStoreName, patientI
 
   const [submitResult, setSubmitResult] = React.useState<SubmitResult>(null);
 
+  const [idToken, setIdToken] = React.useState<string | null>(null);
+
   const handleDiagnosisSubmission = () => {
     const formData = new FormData();
     if (!verificationStatus || !clinicalStatus || !code || !description) {
@@ -51,8 +55,9 @@ function AddPatientData({projectId, region, datasetName, fhirStoreName, patientI
     formData.append("description", description);
     formData.append("patientId", patientId);
     
-    fetch ("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/create-condition", {
+    fetch (`${API_BASE_URL}/api/create-condition`, {
       method: "POST", 
+      headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
       body: formData
     })
     .then((response) => {
@@ -65,7 +70,8 @@ function AddPatientData({projectId, region, datasetName, fhirStoreName, patientI
         setCode(null);
         setDescription(null);
       } else {
-        setSubmitResult({ type: 'error', message: 'Error creating condition. Please check all fields and try again.' });
+        if (response.status === 401) setIdToken(null);
+        setSubmitResult({ type: 'error', message: writeErrorMessage(response.status, 'Error creating condition. Please check all fields and try again.') });
       }
     })
     .catch(() => {
@@ -92,8 +98,9 @@ function AddPatientData({projectId, region, datasetName, fhirStoreName, patientI
     formData.append("medicationCode", medicationCode);
     formData.append("patientId", patientId)
     
-    fetch ("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/create-medication", {
+    fetch (`${API_BASE_URL}/api/create-medication`, {
       method: "POST", 
+      headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
       body: formData
     })
     .then((response) => {
@@ -104,7 +111,8 @@ function AddPatientData({projectId, region, datasetName, fhirStoreName, patientI
         setMedicationName(null);
         setMedicationCode(null);
       } else {
-        setSubmitResult({ type: 'error', message: 'Error creating medication. Please check all fields and try again.' });
+        if (response.status === 401) setIdToken(null);
+        setSubmitResult({ type: 'error', message: writeErrorMessage(response.status, 'Error creating medication. Please check all fields and try again.') });
       }
     })
     .catch(() => {
@@ -124,6 +132,9 @@ function AddPatientData({projectId, region, datasetName, fhirStoreName, patientI
         </CardTitle>
       </CardHeader>
       <CardContent>
+        <div className="mb-4">
+          <WriteSignIn token={idToken} onToken={setIdToken} />
+        </div>
         <Tabs value={selected} onValueChange={setSelected} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="Diagnoses" className="flex items-center gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-sky-500 data-[state=active]:to-blue-600 data-[state=active]:text-white">

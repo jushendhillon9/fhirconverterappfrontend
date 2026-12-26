@@ -1,3 +1,5 @@
+import WriteSignIn, { writeErrorMessage } from "./WriteSignIn";
+import { API_BASE_URL } from "../config";
 import React from "react";
 import { useConverted } from "../contexts/ConvertedContext";
 import { useFile } from "../contexts/FileContext";
@@ -21,6 +23,9 @@ function DatasetUpload() {
   const [isUploading, setIsUploading] = React.useState<boolean>(false);
   const [uploadResult, setUploadResult] = React.useState<UploadResult>(null);
 
+  const [idToken, setIdToken] = React.useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = React.useState<string>("");
+
   const uploadToFhirStore = async () => {
     if (!file) {
       setUploadResult("error");
@@ -29,6 +34,7 @@ function DatasetUpload() {
 
     setIsUploading(true);
     setUploadResult(null);
+    setErrorMessage("");
 
     const formData = new FormData();
 
@@ -45,10 +51,16 @@ function DatasetUpload() {
 
     try {
       const res = await fetch(
-        "https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/upload-fhir-bundle",
-        { method: "POST", body: formData }
+        `${API_BASE_URL}/api/upload-fhir-bundle`,
+        {
+          method: "POST",
+          headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
+          body: formData,
+        }
       );
       setUploadResult(res.ok ? "success" : "error");
+      if (res.status === 401) setIdToken(null);
+      if (!res.ok) setErrorMessage(writeErrorMessage(res.status, ""));
     } catch {
       setUploadResult("error");
     } finally {
@@ -132,10 +144,12 @@ function DatasetUpload() {
                 <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    Upload failed. Please check your credentials and try again.
+                    {errorMessage || "Upload failed. Please check your credentials and try again."}
                   </AlertDescription>
                 </Alert>
               )}
+
+              <WriteSignIn token={idToken} onToken={setIdToken} />
 
               <Button
                 onClick={uploadToFhirStore}

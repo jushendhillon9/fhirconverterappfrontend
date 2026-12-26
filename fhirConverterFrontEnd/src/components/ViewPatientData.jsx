@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import React from "react";
 import { FileText, Heart, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -14,7 +15,15 @@ function ViewPatientData({
   const [selected, setSelected] = React.useState(null);
   const [conditions, setConditions] = React.useState([]);
   const [allergies, setAllergies] = React.useState([]);
+  const [error, setError] = React.useState("");
   const onTabChange = (v) => setSelected(v);
+  const readJson = (response) => {
+    if (!response.ok) throw new Error(response.status === 403
+      ? "Only approved demo patients can be viewed."
+      : "Could not load patient data.");
+    setError("");
+    return response.json();
+  };
   const fetchConditions = () => {
     const requestedResource = "Conditions";
     const formData = new FormData();
@@ -24,14 +33,14 @@ function ViewPatientData({
     formData.append("region", region)
     formData.append("datasetName", datasetName)
     formData.append("fhirStoreName", fhirStoreName)
-    fetch("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/get-conditions", {
+    fetch(`${API_BASE_URL}/api/get-conditions`, {
         method: "POST",
         body: formData
     })
-    .then((response) => response.json())
+    .then(readJson)
     .then((data) => {
         const conditionsArray = [];
-        for (let i = 0; i < data.entry.length; i++) {
+        for (let i = 0; i < (data.entry || []).length; i++) {
             if (data.entry[i].resource.code.text) {
                 conditionsArray.push(data.entry[i].resource.code.text);
             }
@@ -44,6 +53,7 @@ function ViewPatientData({
             setConditions(["None"]);
         }
     })
+    .catch((e) => { setConditions([]); setError(e.message); })
   }
   const fetchAllergies = () => {
     const requestedResource = "AllergyIntolerances";
@@ -54,14 +64,14 @@ function ViewPatientData({
     formData.append("region", region)
     formData.append("datasetName", datasetName)
     formData.append("fhirStoreName", fhirStoreName)
-    fetch("https://fhirconverterbackend-46baa901ea5d.herokuapp.com/api/get-conditions", {
+    fetch(`${API_BASE_URL}/api/get-conditions`, {
         method: "POST",
         body: formData
     })
-    .then((response) => response.json())
+    .then(readJson)
     .then((data) => {
         const allergiesArray = [];
-        for (let i = 0; i < data.entry.length; i++) {
+        for (let i = 0; i < (data.entry || []).length; i++) {
             if (data.entry[i].resource.code.text) {
                 allergiesArray.push(data.entry[i].resource.code.text);
             }
@@ -71,6 +81,7 @@ function ViewPatientData({
             setAllergies(["None"]);
         }
     })
+    .catch((e) => { setAllergies([]); setError(e.message); })
   }
   const handleDiagnosesClick = () => {
     fetchConditions();
@@ -89,6 +100,7 @@ function ViewPatientData({
         </CardTitle>
       </CardHeader>
       <CardContent>
+        {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
         <Tabs value={selected} onValueChange={onTabChange} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger
